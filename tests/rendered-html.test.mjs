@@ -15,18 +15,27 @@ test("renders the accessible site shell", async () => {
   assert.match(html, /<a class="skip" href="#main">Skip to content<\/a>/i);
   assert.match(html, /<header\b/i);
   assert.match(html, /<nav class="desktop-nav" aria-label="Primary navigation">/i);
-  assert.match(html, /<main id="main">/i);
+  assert.match(html, /<main id="main" tabindex="-1">/i);
   assert.match(html, /<footer\b/i);
   assert.match(html, /aria-label="Open main navigation"/i);
   assert.match(html, /aria-controls="mobile-navigation"/i);
-  assert.doesNotMatch(html, /tabindex="-1"/i);
   assert.doesNotMatch(html, /<img(?![^>]*\balt=)[^>]*>/i);
+  assert.match(html, /aria-label="Start online for Crossover Grading"/i);
+  assert.doesNotMatch(html, /<div class="hero-visual" aria-label=/i);
+});
+
+test("identifies the current page in desktop and mobile navigation", async () => {
+  const services = await htmlFor("/services");
+  const matches = services.match(/aria-current="page"/gi) ?? [];
+
+  assert.equal(matches.length, 2);
 });
 
 test("renders labeled forms with error-description hooks", async () => {
-  const [verify, contact] = await Promise.all([
+  const [verify, contact, controls] = await Promise.all([
     htmlFor("/verify"),
     htmlFor("/contact"),
+    readFile(new URL("../app/accessibility-controls.tsx", import.meta.url), "utf8"),
   ]);
 
   assert.match(verify, /<label for="certificate-number">/i);
@@ -40,6 +49,9 @@ test("renders labeled forms with error-description hooks", async () => {
   assert.match(contact, /<label for="contact-message">/i);
   assert.match(contact, /class="form-summary" role="alert"/i);
   assert.match(contact, /Accessibility assistance or alternate format/i);
+  assert.match(controls, /aria-errormessage=/i);
+  assert.match(controls, /href="#contact-name"/i);
+  assert.match(controls, /clearError\("message"\)/i);
 });
 
 test("renders launch-decision content without overstating approval", async () => {
@@ -60,4 +72,5 @@ test("renders launch-decision content without overstating approval", async () =>
   assert.match(accessibility, /working toward WCAG 2\.2 Level AA/i);
   assert.match(accessibility, /not a claim of full conformance/i);
   assert.match(accessibility, /NVDA, JAWS, and VoiceOver/i);
+  assert.match(accessibility, /Last reviewed August 5, 2026/i);
 });
