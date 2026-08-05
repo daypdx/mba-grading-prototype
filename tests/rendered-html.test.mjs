@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 async function htmlFor(pathname) {
-  const outputName = pathname === "/" ? "index.html" : `${pathname.slice(1)}.html`;
+  const outputName = pathname === "/" ? "index.html" : `${pathname.slice(1)}/index.html`;
   return readFile(new URL(`../dist/client/${outputName}`, import.meta.url), "utf8");
 }
 

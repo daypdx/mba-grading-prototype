@@ -2,6 +2,8 @@
 
 An independent, runnable prototype of the audited MBA Grading website redesign. It focuses on clearer service paths, accessible navigation and forms, responsive pricing tables, and transparent launch-decision notices.
 
+**Live prototype:** [https://daypdx.github.io/mba-grading-prototype/](https://daypdx.github.io/mba-grading-prototype/)
+
 ## Run locally
 
 Requirements: Node.js 22.13 or newer.

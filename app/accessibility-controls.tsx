@@ -1,9 +1,15 @@
 "use client";
 
-import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 type NavItem = readonly [string, string];
+
+function withBasePath(href: string) {
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+  if (!href.startsWith("/")) return href;
+  const path = href === "/" ? "/" : `${href.replace(/\/$/, "")}/`;
+  return `${basePath}${path}`;
+}
 
 const announcementEvent = "mba-announcement-change";
 
@@ -29,7 +35,7 @@ export function Announcement({ expiresAt }: { expiresAt: string }) {
   return <aside className="announcement" aria-label="Prototype notice">
     <span>Prototype preview</span>
     <p>Pricing, claims, legal copy, and image rights await MBA approval.</p>
-    <Link href="/pricing">Review decisions <span aria-hidden="true">→</span></Link>
+    <a href={withBasePath("/pricing")}>Review decisions <span aria-hidden="true">→</span></a>
     <button type="button" onClick={() => { window.localStorage.setItem(storageKey, "dismissed"); window.dispatchEvent(new Event(announcementEvent)); }} aria-label="Dismiss prototype notice">Close</button>
   </aside>;
 }
@@ -63,7 +69,7 @@ export function MobileNav({ items }: { items: readonly NavItem[] }) {
       <span aria-hidden="true">{open ? "Close" : "Menu"}</span>
     </button>
     <nav id="mobile-navigation" aria-label="Mobile navigation" hidden={!open}>
-      {items.map(([label, href], index) => <Link ref={index === 0 ? firstLinkRef : undefined} key={href} href={href} onClick={() => setOpen(false)}>{label}</Link>)}
+      {items.map(([label, href], index) => <a ref={index === 0 ? firstLinkRef : undefined} key={href} href={withBasePath(href)} onClick={() => setOpen(false)}>{label}</a>)}
       <a href="https://grading.mba/users/sign_in">Sign in</a>
       <a href="https://grading.mba/submissions">Start a submission</a>
     </nav>

@@ -1,15 +1,29 @@
 /* eslint-disable @next/next/no-img-element, jsx-a11y/alt-text */
-import Link from "next/link";
-import type { ImgHTMLAttributes } from "react";
+import type { AnchorHTMLAttributes, ImgHTMLAttributes } from "react";
 import type { Metadata } from "next";
 import { Announcement, ContactForm, MobileNav, VerifyForm } from "./accessibility-controls";
 
 type StaticImageProps = Omit<ImgHTMLAttributes<HTMLImageElement>, "alt"> & { alt: string; priority?: boolean };
 
+function withBasePath(href: string) {
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+  if (!href.startsWith("/")) return href;
+  const path = href === "/" ? "/" : `${href.replace(/\/$/, "")}/`;
+  return `${basePath}${path}`;
+}
+
+function Link({ href, ...props }: AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) {
+  return <a {...props} href={withBasePath(href)} />;
+}
+
 function Image(props: StaticImageProps) {
   const { priority, ...imageProps } = props;
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+  const src = typeof imageProps.src === "string" && imageProps.src.startsWith("/")
+    ? `${basePath}${imageProps.src}`
+    : imageProps.src;
   void priority;
-  return <img {...imageProps} />;
+  return <img {...imageProps} src={src} />;
 }
 
 type PageData = {
@@ -182,10 +196,11 @@ export const routePages: Record<string, PageData> = {
 
 export function routeMetadata(path: string): Metadata {
   const page = routePages[path];
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://daypdx.github.io/mba-grading-prototype";
   return {
     title: page ? `${page.eyebrow} | MBA Grading` : "MBA Grading",
     description: page?.intro ?? "Explore MBA Grading services and collector resources.",
-    alternates: { canonical: path },
+    alternates: { canonical: `${siteUrl}${path}` },
     robots: { index: false, follow: true },
   };
 }
