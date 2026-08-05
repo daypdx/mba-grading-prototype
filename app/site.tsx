@@ -190,7 +190,7 @@ export const routePages: Record<string, PageData> = {
     eyebrow: "Accessibility",
     title: "Access should not depend on how you browse.",
     intro: "MBA is working toward WCAG 2.2 Level AA as the design target for its public website and welcomes requests for assistance or alternate formats.",
-    notice: "Last reviewed August 3, 2026. This statement describes a remediation target, not a claim of full conformance. Formal screen-reader and transactional testing remains required before launch.",
+    notice: "Last reviewed August 5, 2026. This statement describes a remediation target, not a claim of full conformance. Formal screen-reader and transactional testing remains required before launch.",
   },
 };
 
@@ -217,16 +217,16 @@ const nav = [
   ["Services", "/services"], ["Pricing", "/pricing"], ["How It Works", "/how-it-works"], ["Standards", "/standards"], ["Verify", "/verify"], ["About", "/about"], ["Help", "/faq"],
 ] as const;
 
-function Header() {
+function Header({ currentPath }: { currentPath: string }) {
   return <>
     <a className="skip" href="#main">Skip to content</a>
     <Announcement expiresAt="2026-12-31T23:59:59-08:00" />
     <header className="site-header">
       <div className="shell nav-row">
         <Link href="/" className="brand" aria-label="MBA Grading home"><Image src="/assets/mba-wordmark.webp" alt="MBA" width={600} height={140} priority /></Link>
-        <nav className="desktop-nav" aria-label="Primary navigation">{nav.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}</nav>
+        <nav className="desktop-nav" aria-label="Primary navigation">{nav.map(([label, href]) => <Link key={href} href={href} aria-current={currentPath === href ? "page" : undefined}>{label}</Link>)}</nav>
         <div className="header-actions"><a className="text-link" href="https://grading.mba/users/sign_in">Sign in</a><a className="button button-small" href="https://grading.mba/submissions">Start a submission</a></div>
-        <MobileNav items={nav} />
+        <MobileNav items={nav} currentPath={currentPath} />
       </div>
     </header>
   </>;
@@ -245,7 +245,7 @@ function ServiceGrid({ compact = false }: { compact?: boolean }) {
   return <div className={`service-grid ${compact ? "compact" : ""}`}>{services.map((s, index) => <article className="service-card" key={s.href}>
     <div className="service-index">0{index + 1}</div><p className="kicker">{s.meta}</p><h3>{s.label}</h3><p>{s.copy}</p>
     <dl><div><dt>From*</dt><dd>{s.price}</dd></div><div><dt>Estimate*</dt><dd>{s.time}</dd></div></dl>
-    <Link href={s.href}>{s.action} <span aria-hidden="true">→</span></Link>
+    <Link href={s.href} aria-label={`${s.action} for ${s.label}`}>{s.action} <span aria-hidden="true">→</span></Link>
   </article>)}</div>;
 }
 
@@ -258,7 +258,7 @@ function Home() {
       <p className="hero-lede">MBA brings grading, certification, second opinions, and condition reporting into one clearer path for collectors.</p>
       <div className="cta-row"><a className="button" href="https://grading.mba/submissions">Start a submission <span aria-hidden="true">↗</span></a><Link className="button button-ghost" href="/services">Compare services</Link></div>
       <p className="micro">Submission availability varies by service. Partner-only routes are labeled before you start.</p>
-    </div><div className="hero-visual" aria-label="MBA graded Tom Brady card and Silver Diamond certification card">
+    </div><div className="hero-visual">
       <div className="orb"/><Image src="/assets/silver-diamond.webp" alt="MBA graded Tom Brady card beside a Silver Diamond certification card" width={800} height={630} priority />
       <span className="image-note">Prototype image • production rights review pending</span>
     </div></div></section>
@@ -328,5 +328,5 @@ function GenericPage({ data, path }: { data: PageData; path: string }) {
 
 export function SitePage({ path = "/" }: { path?: string }) {
   const data = routePages[path];
-  return <div className="site"><Header/><main id="main">{path === "/" ? <Home/> : data ? <GenericPage data={data} path={path}/> : <section className="page-hero"><div className="shell"><p className="eyebrow">404</p><h1>That page is not in this prototype.</h1><p>Return to the redesigned MBA Grading homepage or explore services.</p><div className="cta-row"><Link className="button" href="/">Go home</Link><Link className="button button-ghost" href="/services">View services</Link></div></div></section>}</main><Footer/></div>;
+  return <div className="site"><Header currentPath={path}/><main id="main" tabIndex={-1}>{path === "/" ? <Home/> : data ? <GenericPage data={data} path={path}/> : <section className="page-hero"><div className="shell"><p className="eyebrow">404</p><h1>That page is not in this prototype.</h1><p>Return to the redesigned MBA Grading homepage or explore services.</p><div className="cta-row"><Link className="button" href="/">Go home</Link><Link className="button button-ghost" href="/services">View services</Link></div></div></section>}</main><Footer/></div>;
 }

@@ -40,7 +40,7 @@ export function Announcement({ expiresAt }: { expiresAt: string }) {
   </aside>;
 }
 
-export function MobileNav({ items }: { items: readonly NavItem[] }) {
+export function MobileNav({ items, currentPath }: { items: readonly NavItem[]; currentPath: string }) {
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const firstLinkRef = useRef<HTMLAnchorElement>(null);
@@ -69,7 +69,7 @@ export function MobileNav({ items }: { items: readonly NavItem[] }) {
       <span aria-hidden="true">{open ? "Close" : "Menu"}</span>
     </button>
     <nav id="mobile-navigation" aria-label="Mobile navigation" hidden={!open}>
-      {items.map(([label, href], index) => <a ref={index === 0 ? firstLinkRef : undefined} key={href} href={withBasePath(href)} onClick={() => setOpen(false)}>{label}</a>)}
+      {items.map(([label, href], index) => <a ref={index === 0 ? firstLinkRef : undefined} key={href} href={withBasePath(href)} aria-current={currentPath === href ? "page" : undefined} onClick={() => setOpen(false)}>{label}</a>)}
       <a href="https://grading.mba/users/sign_in">Sign in</a>
       <a href="https://grading.mba/submissions">Start a submission</a>
     </nav>
@@ -94,7 +94,7 @@ export function VerifyForm() {
   return <form action="https://grading.mba/serial-numbers" method="get" onSubmit={validate} noValidate>
     <label htmlFor="certificate-number">Certificate number <span aria-hidden="true">*</span><span className="sr-only"> required</span></label>
     <p id="certificate-instructions" className="field-instructions">Enter the number printed on the MBA label, or an eligible third-party certificate number associated with an MBA crossover record.</p>
-    <div><input id="certificate-number" name="serial_number" inputMode="numeric" autoComplete="off" aria-invalid={Boolean(error)} aria-describedby={`certificate-instructions${error ? " certificate-error" : ""}`} required/><button className="button" type="submit">Open live verification <span aria-hidden="true">↗</span></button></div>
+    <div><input id="certificate-number" name="serial_number" inputMode="numeric" autoComplete="off" aria-invalid={Boolean(error)} aria-describedby={`certificate-instructions${error ? " certificate-error" : ""}`} aria-errormessage={error ? "certificate-error" : undefined} onChange={() => { if (error) setError(""); }} required/><button className="button" type="submit">Open live verification <span aria-hidden="true">↗</span></button></div>
     <p id="certificate-error" className="field-error" role="alert" aria-live="assertive">{error}</p>
     <p>Opens MBA’s current verification system. No sample customer data is stored here.</p>
   </form>;
@@ -104,6 +104,15 @@ type ContactErrors = Partial<Record<"name" | "email" | "message", string>>;
 
 export function ContactForm() {
   const [errors, setErrors] = useState<ContactErrors>({});
+
+  function clearError(field: keyof ContactErrors) {
+    setErrors((current) => {
+      if (!current[field]) return current;
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
+  }
 
   function validate(event: FormEvent<HTMLFormElement>) {
     const form = event.currentTarget;
@@ -128,11 +137,11 @@ export function ContactForm() {
   return <form className="contact-form" action="mailto:info@mbadiamond.com" method="post" encType="text/plain" onSubmit={validate} noValidate>
     <h2>Start an inquiry</h2>
     <p id="required-instructions" className="field-instructions">Fields marked with an asterisk are required. This form opens your email application.</p>
-    <div className="form-summary" role="alert" aria-live="assertive">{Object.keys(errors).length ? `Please correct ${Object.keys(errors).length} ${Object.keys(errors).length === 1 ? "field" : "fields"}.` : ""}</div>
-    <label htmlFor="contact-name">Name {required}</label><input id="contact-name" name="name" autoComplete="name" aria-invalid={Boolean(errors.name)} aria-describedby={`required-instructions${errors.name ? " contact-name-error" : ""}`} required/><p id="contact-name-error" className="field-error">{errors.name}</p>
-    <label htmlFor="contact-email">Email {required}</label><input id="contact-email" name="email" type="email" autoComplete="email" aria-invalid={Boolean(errors.email)} aria-describedby={`required-instructions${errors.email ? " contact-email-error" : ""}`} required/><p id="contact-email-error" className="field-error">{errors.email}</p>
+    <div className="form-summary" role="alert" aria-live="assertive">{Object.keys(errors).length ? <><p>Please correct {Object.keys(errors).length} {Object.keys(errors).length === 1 ? "field" : "fields"}:</p><ul>{errors.name && <li><a href="#contact-name">Name</a></li>}{errors.email && <li><a href="#contact-email">Email</a></li>}{errors.message && <li><a href="#contact-message">How can MBA help?</a></li>}</ul></> : null}</div>
+    <label htmlFor="contact-name">Name {required}</label><input id="contact-name" name="name" autoComplete="name" aria-invalid={Boolean(errors.name)} aria-describedby={`required-instructions${errors.name ? " contact-name-error" : ""}`} aria-errormessage={errors.name ? "contact-name-error" : undefined} onChange={() => clearError("name")} required/><p id="contact-name-error" className="field-error">{errors.name}</p>
+    <label htmlFor="contact-email">Email {required}</label><input id="contact-email" name="email" type="email" autoComplete="email" aria-invalid={Boolean(errors.email)} aria-describedby={`required-instructions${errors.email ? " contact-email-error" : ""}`} aria-errormessage={errors.email ? "contact-email-error" : undefined} onChange={() => clearError("email")} required/><p id="contact-email-error" className="field-error">{errors.email}</p>
     <label htmlFor="contact-topic">Inquiry type</label><select id="contact-topic" name="topic"><option>Prospective customer / choosing a service</option><option>Existing order support</option><option>Accessibility assistance or alternate format</option><option>Certificate question</option><option>Pricing, shipping, or eligibility</option><option>Privacy request</option><option>Business submitter</option><option>Passport / assisted selling</option><option>Other</option></select>
-    <label htmlFor="contact-message">How can MBA help? {required}</label><textarea id="contact-message" name="message" rows={5} aria-invalid={Boolean(errors.message)} aria-describedby={`required-instructions${errors.message ? " contact-message-error" : ""}`} required/><p id="contact-message-error" className="field-error">{errors.message}</p>
+    <label htmlFor="contact-message">How can MBA help? {required}</label><textarea id="contact-message" name="message" rows={5} aria-invalid={Boolean(errors.message)} aria-describedby={`required-instructions${errors.message ? " contact-message-error" : ""}`} aria-errormessage={errors.message ? "contact-message-error" : undefined} onChange={() => clearError("message")} required/><p id="contact-message-error" className="field-error">{errors.message}</p>
     <button className="button" type="submit">Open email draft</button><p className="form-help">This does not send or store data on this prototype. Your email app opens so you can review the message before sending.</p>
   </form>;
 }
