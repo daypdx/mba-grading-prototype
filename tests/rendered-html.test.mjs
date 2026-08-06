@@ -66,6 +66,32 @@ test("uses a warm, high-contrast action palette instead of blue", async () => {
   assert.ok(contrast(colors.focusWarm, colors.cream) >= 3);
 });
 
+test("preserves the verified homepage contrast corrections", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+
+  assert.match(css, /\.steps p\s*\{[^}]*color:\s*#615a51/i);
+  assert.match(css, /\.pricing-grid>div>p:not\(\.eyebrow\)\s*\{[^}]*color:\s*#21170a/i);
+  assert.match(css, /\.pricing-grid \.example-card \.fine\s*\{[^}]*color:\s*#aaa39a/i);
+  assert.ok(contrast("#615a51", "#ebe4d6") >= 4.5);
+  assert.ok(contrast("#21170a", "#b28a4c") >= 4.5);
+  assert.ok(contrast("#aaa39a", "#11100e") >= 4.5);
+});
+
+test("uses the complete telephone URI and blocks preview crawling", async () => {
+  const [home, contact, accessibility, robots] = await Promise.all([
+    htmlFor("/"),
+    htmlFor("/contact"),
+    htmlFor("/accessibility"),
+    readFile(new URL("../public/robots.txt", import.meta.url), "utf8"),
+  ]);
+
+  assert.equal(home.match(/href="tel:\+15033447299"/gi)?.length, 1);
+  assert.equal(contact.match(/href="tel:\+15033447299"/gi)?.length, 2);
+  assert.equal(accessibility.match(/href="tel:\+15033447299"/gi)?.length, 2);
+  assert.doesNotMatch(`${home}${contact}${accessibility}`, /tel:[^"']*\*/i);
+  assert.equal(robots.replace(/\r\n/g, "\n"), "User-agent: *\nDisallow: /\n");
+});
+
 test("renders labeled forms with error-description hooks", async () => {
   const [verify, contact, controls] = await Promise.all([
     htmlFor("/verify"),

@@ -121,7 +121,7 @@ main { scroll-margin-top: 16px; }
 .steps li:last-child { border-right: 1px solid rgba(17,16,14,.16); }
 .steps span { font: 11px var(--font-mono); color: var(--gold-text); }
 .steps h3 { margin: 52px 0 6px; font-size: 22px; }
-.steps p { margin: 0; color: var(--muted); font-size: 13px; }
+.steps p { margin: 0; color: #615a51; font-size: 13px; }
 
 .heat-section { display: grid; grid-template-columns: .85fr 1.15fr; gap: clamp(50px, 8vw, 120px); align-items: center; }
 .heat-copy p:not(.eyebrow) { max-width: 560px; color: var(--muted); font-size: 18px; }
@@ -135,14 +135,14 @@ main { scroll-margin-top: 16px; }
 .pricing-preview { background: #b28a4c; }
 .pricing-grid { display: grid; grid-template-columns: 1fr .85fr; gap: 100px; align-items: center; }
 .pricing-grid .eyebrow { color: #2b2114; }
-.pricing-grid>div>p:not(.eyebrow) { max-width: 580px; color: #382d20; }
+.pricing-grid>div>p:not(.eyebrow) { max-width: 580px; color: #21170a; }
 .example-card { padding: 34px; background: var(--ink); color: white; box-shadow: 18px 18px 0 rgba(44,33,19,.22); }
 .example-card>span { color: var(--gold-light); font-size: 10px; text-transform: uppercase; letter-spacing: .16em; }
 .example-card h3 { margin: 14px 0 22px; font-size: 24px; }
 .math { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: rgba(255,255,255,.18); }
 .math p { margin: 0; padding: 22px; background: var(--ink); font-size: 32px; font-weight: 650; }
 .math small { display: block; color: #aaa39a; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
-.example-card .fine { color: #aaa39a; }
+.pricing-grid .example-card .fine { color: #aaa39a; }
 .example-card a { color: var(--gold-light); font-weight: 750; }
 
 .story-section { background: var(--ink); color: white; }
