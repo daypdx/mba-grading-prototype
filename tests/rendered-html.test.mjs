@@ -7,6 +7,17 @@ async function htmlFor(pathname) {
   return readFile(new URL(`../dist/client/${outputName}`, import.meta.url), "utf8");
 }
 
+function luminance(hex) {
+  const channels = [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16) / 255);
+  const linear = channels.map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+  return (0.2126 * linear[0]) + (0.7152 * linear[1]) + (0.0722 * linear[2]);
+}
+
+function contrast(first, second) {
+  const [lighter, darker] = [luminance(first), luminance(second)].sort((a, b) => b - a);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
 test("renders the accessible site shell", async () => {
   const html = await htmlFor("/");
 
@@ -29,6 +40,30 @@ test("identifies the current page in desktop and mobile navigation", async () =>
   const matches = services.match(/aria-current="page"/gi) ?? [];
 
   assert.equal(matches.length, 2);
+});
+
+test("uses a warm, high-contrast action palette instead of blue", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const colors = {
+    actionFill: "#e2bb70",
+    actionSoft: "#f5ddac",
+    actionText: "#21170a",
+    actionBorder: "#805515",
+    focusLight: "#fff3cf",
+    focusWarm: "#805515",
+    dark: "#11100e",
+    cream: "#fffaf0",
+  };
+
+  assert.doesNotMatch(css, /#2f80ed/i);
+  assert.match(css, /--action-fill:\s*#e2bb70/i);
+  assert.match(css, /--focus-light:\s*#fff3cf/i);
+  assert.ok(contrast(colors.actionText, colors.actionFill) >= 4.5);
+  assert.ok(contrast(colors.actionText, colors.actionSoft) >= 4.5);
+  assert.ok(contrast(colors.actionFill, colors.dark) >= 3);
+  assert.ok(contrast(colors.actionBorder, colors.cream) >= 3);
+  assert.ok(contrast(colors.focusLight, colors.dark) >= 3);
+  assert.ok(contrast(colors.focusWarm, colors.cream) >= 3);
 });
 
 test("renders labeled forms with error-description hooks", async () => {
